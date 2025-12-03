@@ -54,6 +54,7 @@ function format_rupiah($amount) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KrinGo - Beranda</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/home.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -69,7 +70,7 @@ function format_rupiah($amount) {
             <nav class="navbar">
                 <ul class="nav-links">
                     <li><a href="home.php" class="active">Beranda</a></li>
-                    <li><a href="../shop.php">Belanja</a></li>
+                    <li><a href="../../shop.php">Belanja</a></li>
                     <li><a href="#deals">Promo</a></li>
                     <li><a href="../tentang.php">Tentang</a></li>
                     <li><a href="#contact" onclick="scrollToContact(event)">Kontak</a></li>
@@ -98,7 +99,7 @@ function format_rupiah($amount) {
                 <h2>Selamat Datang di KrinGo</h2>
                 <p>Produk Segar, Makanan Berkualitas & Minuman Menyegarkan</p>
                 <div class="hero-buttons">
-                    <button class="cta-button primary" onclick="window.location.href='../shop.php'">Belanja Sekarang</button>
+                    <button class="cta-button primary" onclick="window.location.href='../../shop.php'">Belanja Sekarang</button>
                     <button class="cta-button secondary" onclick="scrollToSection('deals')">Lihat Promo</button>
                 </div>
             </div>
@@ -205,7 +206,7 @@ function format_rupiah($amount) {
             <div class="deals-grid">
                 <div class="deal-card">
                     <div class="deal-discount">-30%</div>
-                    <img src="https://via.placeholder.com/150x150/ff6b6b/ffffff?text=Paket+Buah" alt="Paket Buah">
+                    <img src="https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=150&h=150&fit=crop&crop=center" alt="Paket Buah" onerror="this.src='https://picsum.photos/150/150?random=1'">
                     <h4>Paket Buah Campur</h4>
                     <p class="original-price">Rp 299.000</p>
                     <p class="deal-price">Rp 209.000</p>
@@ -214,7 +215,7 @@ function format_rupiah($amount) {
 
                 <div class="deal-card">
                     <div class="deal-discount">-25%</div>
-                    <img src="https://via.placeholder.com/150x150/4ecdc4/ffffff?text=Menu+Makan" alt="Menu Makan">
+                    <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=150&h=150&fit=crop&crop=center" alt="Menu Makan" onerror="this.src='https://picsum.photos/150/150?random=2'">
                     <h4>Paket Makan Siang</h4>
                     <p class="original-price">Rp 159.000</p>
                     <p class="deal-price">Rp 119.000</p>
@@ -223,7 +224,7 @@ function format_rupiah($amount) {
 
                 <div class="deal-card">
                     <div class="deal-discount">-40%</div>
-                    <img src="https://via.placeholder.com/150x150/74b9ff/ffffff?text=Paket+Minuman" alt="Paket Minuman">
+                    <img src="https://images.unsplash.com/photo-1544145945-f90425440c7e?w=150&h=150&fit=crop&crop=center" alt="Paket Minuman" onerror="this.src='https://picsum.photos/150/150?random=3'">
                     <h4>Paket Minuman Segar</h4>
                     <p class="original-price">Rp 249.000</p>
                     <p class="deal-price">Rp 149.000</p>
@@ -318,7 +319,7 @@ function format_rupiah($amount) {
                     <h3>Link Cepat</h3>
                     <ul>
                         <li><a href="home.php">Beranda</a></li>
-                        <li><a href="../shop.php">Belanja</a></li>
+                        <li><a href="../../shop.php">Belanja</a></li>
                         <li><a href="#deals">Promo</a></li>
                         <?php if ($is_logged_in): ?>
                             <li><a href="../app/profile.php">Profil</a></li>

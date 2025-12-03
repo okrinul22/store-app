@@ -70,13 +70,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!empty($errors)) {
             $_SESSION['errors'] = $errors;
             $_SESSION['old_input'] = $_POST;
-            redirect('../login.html');
+            redirect('../login.php');
         }
     } else {
         // If there are validation errors, redirect back to login.html with error message
         $_SESSION['errors'] = $errors;
         $_SESSION['old_input'] = $_POST;
-        redirect('../login.html');
+        redirect('../login.php');
     }
 }
 ?>
@@ -323,7 +323,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <header class="header">
         <div class="container">
             <div class="logo">
-                <img src="assets/images/image_icon.png" alt="KrinGo Logo" style="height: 40px; width: auto;">
+                <img src="../public/images/image_icon.png" alt="KrinGo Logo" style="height: 40px; width: auto;">
                 <h1>KrinGo</h1>
             </div>
             <nav class="navbar">

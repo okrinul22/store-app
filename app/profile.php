@@ -3,7 +3,7 @@ require_once 'config/database.php';
 
 // Check if user is logged in
 if (!is_logged_in()) {
-    redirect('../login.html');
+    redirect('../login.php');
 }
 
 $user = get_user_data();
@@ -84,8 +84,8 @@ try {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Profil Saya - KrinGo</title>
-    <link rel="stylesheet" href="assets/css/styles.css">
-    <link rel="stylesheet" href="assets/css/auth.css">
+    <link rel="stylesheet" href="../public/css/styles.css">
+    <link rel="stylesheet" href="../public/css/auth.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
@@ -93,7 +93,7 @@ try {
     <header class="header">
         <div class="container">
             <div class="logo">
-                <img src="assets/images/image_icon.png" alt="KrinGo Logo" style="height: 40px; width: auto;">
+                <img src="../public/images/image_icon.png" alt="KrinGo Logo" style="height: 40px; width: auto;">
                 <h1>KrinGo</h1>
             </div>
             <nav class="navbar">
@@ -662,5 +662,7 @@ try {
             }
         }
     </style>
+
+    <script src="../public/js/script.js"></script>
 </body>
 </html>

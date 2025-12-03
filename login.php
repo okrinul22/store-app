@@ -32,10 +32,9 @@ if (isset($_SESSION['success'])) {
                 </ul>
             </nav>
             <div class="auth-buttons">
-                <a href="login.html" class="login-btn active">Masuk</a>
                 <a href="register.php" class="register-btn">Daftar</a>
                 <div class="cart-icon">
-                    <span>=� Keranjang (0)</span>
+                    <span>🛒 Keranjang (0)</span>
                 </div>
             </div>
         </div>

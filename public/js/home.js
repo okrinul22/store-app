@@ -1,9 +1,5 @@
 // Homepage JavaScript
 
-// Cart functionality
-let cart = [];
-let cartCount = 0;
-
 // DOM Elements
 document.addEventListener('DOMContentLoaded', function() {
     const cartIcon = document.querySelector('.cart-icon span');
@@ -15,10 +11,13 @@ document.addEventListener('DOMContentLoaded', function() {
     const newsletterForm = document.querySelector('.newsletter-form');
     const statNumbers = document.querySelectorAll('.stat-number');
 
+    // Local cart count for home page only
+    let localCartCount = 0;
+
     // Update cart display
     function updateCartDisplay() {
         if (cartIcon) {
-            cartIcon.textContent = `🛒 Cart (${cartCount})`;
+            cartIcon.textContent = `🛒 Cart (${localCartCount})`;
         }
     }
 
@@ -27,15 +26,15 @@ document.addEventListener('DOMContentLoaded', function() {
         button.addEventListener('click', function() {
             const productCard = this.closest('.product-card');
             const productName = productCard.querySelector('h4').textContent;
-            const productPrice = productCard.querySelector('.price').textContent;
+            // const productPrice = productCard.querySelector('.price').textContent;
 
-            cart.push({
-                name: productName,
-                price: productPrice,
-                quantity: 1
-            });
+            // cart.push({
+            //     name: productName,
+            //     price: productPrice,
+            //     quantity: 1
+            // });
 
-            cartCount++;
+            localCartCount++;
             updateCartDisplay();
 
             // Visual feedback
@@ -48,7 +47,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 this.style.background = '';
             }, 1500);
 
-            console.log(`Added ${productName} to cart. Current cart:`, cart);
+            console.log(`Added ${productName} to cart. Current count:`, localCartCount);
 
             // Show notification
             showNotification(`${productName} added to cart!`);
@@ -65,7 +64,7 @@ document.addEventListener('DOMContentLoaded', function() {
             this.textContent = '✓ Added to Cart';
             this.style.background = '#27ae60';
 
-            cartCount++;
+            localCartCount++;
             updateCartDisplay();
 
             showNotification(`${dealName} deal added to cart!`);
@@ -111,7 +110,7 @@ document.addEventListener('DOMContentLoaded', function() {
         button.addEventListener('click', function() {
             if (this.classList.contains('primary')) {
                 // Shop Now - go to shop page
-                window.location.href = 'index.html';
+                window.location.href = '../shop.php';
             } else if (this.classList.contains('secondary')) {
                 // View Deals - scroll to deals section
                 const dealsSection = document.querySelector('#deals');

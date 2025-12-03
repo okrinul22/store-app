@@ -39,8 +39,8 @@ $cart_summary = getCartSummary($db);
                     <a href="app/profile.php" class="profile-btn">Profil</a>
                     <a href="app/logout.php" class="logout-btn">Keluar</a>
                 <?php else: ?>
-                    <a href="login.html" class="login-btn">Masuk</a>
-                    <a href="register.html" class="register-btn">Daftar</a>
+                    <a href="login.php" class="login-btn">Masuk</a>
+                    <a href="register.php" class="register-btn">Daftar</a>
                 <?php endif; ?>
                 <div class="cart-icon">
                     <span>🛒 Keranjang (<?php echo $cart_summary['total_items']; ?>)</span>
@@ -88,7 +88,7 @@ $cart_summary = getCartSummary($db);
                         <h3 style="font-size: 1.8rem; margin-bottom: 20px;">Bergabung dengan KrinGo</h3>
                         <p style="margin-bottom: 30px; opacity: 0.9;">Jadilah bagian dari komunitas belanja online terpercaya Indonesia</p>
                         <div style="display: flex; gap: 15px; justify-content: center;">
-                            <a href="register.html" class="cta-button" style="display: inline-block; padding: 15px 30px; background: white; color: #2ecc71; text-decoration: none; border-radius: 8px; font-weight: 600; transition: transform 0.3s ease;">
+                            <a href="register.php" class="cta-button" style="display: inline-block; padding: 15px 30px; background: white; color: #2ecc71; text-decoration: none; border-radius: 8px; font-weight: 600; transition: transform 0.3s ease;">
                                 Daftar Sekarang
                             </a>
                             <a href="shop.php" class="cta-button secondary" style="display: inline-block; padding: 15px 30px; background: transparent; color: white; text-decoration: none; border: 2px solid white; border-radius: 8px; font-weight: 600; transition: background 0.3s ease;">

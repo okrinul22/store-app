@@ -18,7 +18,7 @@ try {
                           ORDER BY p.created_at DESC");
     $stmt->execute([$user['id']]);
     $seller_products = $stmt->fetchAll(PDO::FETCH_ASSOC);
-} catch(PDOException $e) {
+} catch (PDOException $e) {
     $error_message = "Unable to load products.";
 }
 
@@ -60,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['success'] = 'Produk berhasil ditambahkan!';
             }
             redirect('app/seller_dashboard.php');
-        } catch(PDOException $e) {
+        } catch (PDOException $e) {
             $errors['database'] = 'Gagal menyimpan produk. Silakan coba lagi.';
         }
     }
@@ -72,7 +72,7 @@ try {
     $stmt = $db->prepare("SELECT * FROM categories ORDER BY name");
     $stmt->execute();
     $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
-} catch(PDOException $e) {
+} catch (PDOException $e) {
     // Handle error
 }
 
@@ -96,27 +96,29 @@ try {
     $stats = $stmt->fetch(PDO::FETCH_ASSOC);
     $sales_count = $stats['total_sales'];
     $total_revenue = $stats['revenue'] ?: 0;
-} catch(PDOException $e) {
+} catch (PDOException $e) {
     // Handle error
 }
 ?>
 
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Penjual - KrinGo</title>
-    <link rel="stylesheet" href="assets/css/styles.css">
-    <link rel="stylesheet" href="assets/css/auth.css">
+    <link rel="stylesheet" href="../public/css/styles.css">
+    <link rel="stylesheet" href="../public/css/auth.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
+
 <body>
     <!-- Header -->
     <header class="header">
         <div class="container">
             <div class="logo">
-                <img src="assets/images/image_icon.png" alt="KrinGo Logo" style="height: 40px; width: auto;">
+                <img src="../public/images/image_icon.png" alt="KrinGo Logo" style="height: 40px; width: auto;">
                 <h1>KrinGo</h1>
             </div>
             <nav class="navbar">
@@ -213,8 +215,8 @@ try {
                             <div class="form-group">
                                 <label for="name">Nama Produk</label>
                                 <input type="text" id="name" name="name" required
-                                       value="<?php echo htmlspecialchars($editing_product['name'] ?? ''); ?>"
-                                       placeholder="contoh: Sate Ayam 5 Tusuk">
+                                    value="<?php echo htmlspecialchars($editing_product['name'] ?? ''); ?>"
+                                    placeholder="contoh: Sate Ayam 5 Tusuk">
                                 <?php if (isset($errors['name'])): ?>
                                     <span class="form-error"><?php echo htmlspecialchars($errors['name']); ?></span>
                                 <?php endif; ?>
@@ -222,24 +224,24 @@ try {
                             <div class="form-group">
                                 <label for="sku">SKU</label>
                                 <input type="text" id="sku" name="sku"
-                                       value="<?php echo htmlspecialchars($editing_product['sku'] ?? ''); ?>"
-                                       placeholder="Kode unik produk">
+                                    value="<?php echo htmlspecialchars($editing_product['sku'] ?? ''); ?>"
+                                    placeholder="Kode unik produk">
                             </div>
                         </div>
 
                         <div class="form-group">
                             <label for="description">Deskripsi</label>
                             <textarea id="description" name="description" rows="4"
-                                      placeholder="Deskripsi lengkap produk Anda"
-                                      required><?php echo htmlspecialchars($editing_product['description'] ?? ''); ?></textarea>
+                                placeholder="Deskripsi lengkap produk Anda"
+                                required><?php echo htmlspecialchars($editing_product['description'] ?? ''); ?></textarea>
                         </div>
 
                         <div class="form-row">
                             <div class="form-group">
                                 <label for="price">Harga (Rp)</label>
                                 <input type="number" id="price" name="price" min="0" step="100" required
-                                       value="<?php echo $editing_product['price'] ?? ''; ?>"
-                                       placeholder="50000">
+                                    value="<?php echo $editing_product['price'] ?? ''; ?>"
+                                    placeholder="50000">
                                 <?php if (isset($errors['price'])): ?>
                                     <span class="form-error"><?php echo htmlspecialchars($errors['price']); ?></span>
                                 <?php endif; ?>
@@ -247,8 +249,8 @@ try {
                             <div class="form-group">
                                 <label for="original_price">Harga Asli (Rp)</label>
                                 <input type="number" id="original_price" name="original_price" min="0" step="100"
-                                       value="<?php echo $editing_product['original_price'] ?? ''; ?>"
-                                       placeholder="70000">
+                                    value="<?php echo $editing_product['original_price'] ?? ''; ?>"
+                                    placeholder="70000">
                             </div>
                         </div>
 
@@ -259,7 +261,7 @@ try {
                                     <option value="">Pilih Kategori</option>
                                     <?php foreach ($categories as $category): ?>
                                         <option value="<?php echo $category['id']; ?>"
-                                                <?php echo ($editing_product['category_id'] == $category['id']) ? 'selected' : ''; ?>>
+                                            <?php echo ($editing_product['category_id'] == $category['id']) ? 'selected' : ''; ?>>
                                             <?php echo htmlspecialchars($category['name']); ?>
                                         </option>
                                     <?php endforeach; ?>
@@ -268,8 +270,8 @@ try {
                             <div class="form-group">
                                 <label for="stock_quantity">Stok</label>
                                 <input type="number" id="stock_quantity" name="stock_quantity" min="0" required
-                                       value="<?php echo $editing_product['stock_quantity'] ?? ''; ?>"
-                                       placeholder="10">
+                                    value="<?php echo $editing_product['stock_quantity'] ?? ''; ?>"
+                                    placeholder="10">
                                 <?php if (isset($errors['stock'])): ?>
                                     <span class="form-error"><?php echo htmlspecialchars($errors['stock']); ?></span>
                                 <?php endif; ?>
@@ -322,9 +324,9 @@ try {
                                     <tr>
                                         <td>
                                             <img src="uploads/products/<?php echo htmlspecialchars($product['image'] ?? 'placeholder.jpg'); ?>"
-                                                 alt="<?php echo htmlspecialchars($product['name']); ?>"
-                                                 style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px;"
-                                                 onerror="this.src='https://via.placeholder.com/50x50/2ecc71/ffffff?text=IMG'">
+                                                alt="<?php echo htmlspecialchars($product['name']); ?>"
+                                                style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px;"
+                                                onerror="this.src='https://via.placeholder.com/50x50/2ecc71/ffffff?text=IMG'">
                                         </td>
                                         <td>
                                             <strong><?php echo htmlspecialchars($product['name']); ?></strong>
@@ -405,15 +407,24 @@ try {
         </div>
     </footer>
 
-    <script src="assets/js/auth.js"></script>
+    <script src="../public/js/auth.js"></script>
     <script>
+        // Category mapping for JavaScript filtering
+        const categoryMap = {
+            <?php foreach ($categories as $category): ?> '<?php echo $category['id']; ?>': '<?php echo addslashes($category['name']); ?>',
+            <?php endforeach; ?>
+        };
+
         function showAddProductForm() {
             document.getElementById('productForm').style.display = 'block';
             // Reset form
             document.getElementById('productForm').querySelector('h3').textContent = 'Tambah Produk Baru';
             document.querySelector('input[name="product_id"]').value = '0';
             document.querySelector('#productForm form').reset();
-            window.scrollTo({ top: 300, behavior: 'smooth' });
+            window.scrollTo({
+                top: 300,
+                behavior: 'smooth'
+            });
         }
 
         function hideProductForm() {
@@ -457,7 +468,8 @@ try {
             const rows = document.querySelectorAll('.products-table tbody tr');
 
             rows.forEach(row => {
-                if (!categoryId || row.cells[2].textContent === get categoryName) {
+                const categoryName = categoryMap[categoryId];
+                if (!categoryId || row.cells[2].textContent.trim() === categoryName) {
                     row.style.display = '';
                 } else {
                     row.style.display = 'none';
@@ -471,7 +483,7 @@ try {
 
         <?php if (isset($_SESSION['success'])): ?>
             alert('<?php echo htmlspecialchars($_SESSION['success']); ?>');
-        <?php unset($_SESSION['success']); ?>
+            <?php unset($_SESSION['success']); ?>
         <?php endif; ?>
     </script>
 
@@ -545,7 +557,7 @@ try {
             background: white;
             padding: 25px;
             border-radius: 15px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
             display: flex;
             align-items: center;
             gap: 20px;
@@ -582,7 +594,7 @@ try {
             background: white;
             border-radius: 15px;
             padding: 30px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
         }
 
         .management-header {
@@ -597,7 +609,8 @@ try {
             gap: 10px;
         }
 
-        .search-bar input, .search-bar select {
+        .search-bar input,
+        .search-bar select {
             padding: 10px 15px;
             border: 1px solid #ddd;
             border-radius: 8px;
@@ -665,10 +678,25 @@ try {
             font-size: 12px;
         }
 
-        .btn-edit { background: #3498db; color: white; }
-        .btn-deactivate { background: #f39c12; color: white; }
-        .btn-activate { background: #27ae60; color: white; }
-        .btn-delete { background: #e74c3c; color: white; }
+        .btn-edit {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-deactivate {
+            background: #f39c12;
+            color: white;
+        }
+
+        .btn-activate {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-delete {
+            background: #e74c3c;
+            color: white;
+        }
 
         .stock-badge {
             padding: 4px 8px;
@@ -677,9 +705,20 @@ try {
             font-weight: 600;
         }
 
-        .in-stock { background: #d4edda; color: #155724; }
-        .low-stock { background: #fff3cd; color: #856404; }
-        .out-of-stock { background: #f8d7da; color: #721c24; }
+        .in-stock {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .low-stock {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .out-of-stock {
+            background: #f8d7da;
+            color: #721c24;
+        }
 
         .status-badge {
             padding: 4px 12px;
@@ -688,9 +727,20 @@ try {
             font-weight: 600;
         }
 
-        .status-badge.active { background: #d4edda; color: #155724; }
-        .status-badge.inactive { background: #fff3cd; color: #856404; }
-        .status-badge.out_of_stock { background: #f8d7da; color: #721c24; }
+        .status-badge.active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-badge.inactive {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-badge.out_of_stock {
+            background: #f8d7da;
+            color: #721c24;
+        }
 
         .no-products {
             text-align: center;
@@ -736,5 +786,8 @@ try {
             }
         }
     </style>
+
+    <script src="../public/js/script.js"></script>
 </body>
+
 </html>

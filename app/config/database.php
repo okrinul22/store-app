@@ -19,8 +19,27 @@ class Database {
             $this->conn = new PDO("mysql:host=" . $this->host . ";dbname=" . $this->db_name, $this->username, $this->password);
             $this->conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
             $this->conn->exec("set names utf8");
+
+            // Log successful connection
+            error_log("Database connected successfully to: " . $this->db_name);
+
         } catch(PDOException $exception) {
+            // Log connection error
+            error_log("Database connection failed: " . $exception->getMessage());
             echo "Connection error: " . $exception->getMessage();
+
+            // Try to create database if it doesn't exist
+            $this->createDatabase();
+
+            // Try connection again after creating database
+            try {
+                $this->conn = new PDO("mysql:host=" . $this->host . ";dbname=" . $this->db_name, $this->username, $this->password);
+                $this->conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+                $this->conn->exec("set names utf8");
+                error_log("Database created and connected successfully to: " . $this->db_name);
+            } catch(PDOException $e) {
+                error_log("Failed to connect even after creating database: " . $e->getMessage());
+            }
         }
 
         return $this->conn;
@@ -33,15 +52,138 @@ class Database {
             $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
             // Create database
-            $sql = "CREATE DATABASE IF NOT EXISTS " . $this->db_name;
+            $sql = "CREATE DATABASE IF NOT EXISTS " . $this->db_name . " DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci";
             $conn->exec($sql);
 
-            // Select the database
-            $conn->exec("USE " . $this->db_name);
-
+            error_log("Database created or already exists: " . $this->db_name);
             return true;
         } catch(PDOException $exception) {
+            error_log("Database creation error: " . $exception->getMessage());
             echo "Database creation error: " . $exception->getMessage();
+            return false;
+        }
+      }
+
+    // Check and create tables if they don't exist
+    public function setupTables($conn) {
+        try {
+            $tables = [
+                "CREATE TABLE IF NOT EXISTS users (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    first_name VARCHAR(50) NOT NULL,
+                    last_name VARCHAR(50) NOT NULL,
+                    email VARCHAR(100) UNIQUE NOT NULL,
+                    phone VARCHAR(20),
+                    password VARCHAR(255) NOT NULL,
+                    role ENUM('customer', 'seller', 'admin', 'staff') DEFAULT 'customer',
+                    store_name VARCHAR(100),
+                    business_license VARCHAR(50),
+                    avatar VARCHAR(255),
+                    email_verified BOOLEAN DEFAULT FALSE,
+                    phone_verified BOOLEAN DEFAULT FALSE,
+                    newsletter BOOLEAN DEFAULT FALSE,
+                    last_login TIMESTAMP NULL,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+
+                "CREATE TABLE IF NOT EXISTS categories (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    name VARCHAR(100) NOT NULL,
+                    description TEXT,
+                    image VARCHAR(255),
+                    status ENUM('active', 'inactive') DEFAULT 'active',
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+
+                "CREATE TABLE IF NOT EXISTS products (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    name VARCHAR(200) NOT NULL,
+                    description TEXT,
+                    price DECIMAL(10,2) NOT NULL,
+                    stock INT DEFAULT 0,
+                    image_url VARCHAR(255),
+                    category_id INT,
+                    seller_id INT,
+                    status ENUM('active', 'inactive', 'out_of_stock') DEFAULT 'active',
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    FOREIGN KEY (category_id) REFERENCES categories(id),
+                    FOREIGN KEY (seller_id) REFERENCES users(id)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+
+                "CREATE TABLE IF NOT EXISTS cart_items (
+                    id INT AUTO_INCREMENT PRIMARY KEY,
+                    user_id INT,
+                    session_id VARCHAR(100),
+                    product_id INT NOT NULL,
+                    quantity INT NOT NULL DEFAULT 1,
+                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+                    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+            ];
+
+            foreach ($tables as $sql) {
+                $conn->exec($sql);
+            }
+
+            error_log("Database tables checked/created successfully");
+            return true;
+
+        } catch(PDOException $e) {
+            error_log("Error creating tables: " . $e->getMessage());
+            return false;
+        }
+    }
+
+    // Insert default data
+    public function insertDefaultData($conn) {
+        try {
+            // Check if categories exist
+            $stmt = $conn->query("SELECT COUNT(*) FROM categories");
+            $categoryCount = $stmt->fetchColumn();
+
+            if ($categoryCount == 0) {
+                // Insert default categories
+                $categories = [
+                    ['Buah Segar', 'Buah-buah segar dan berkualitas tinggi'],
+                    ['Makanan', 'Berbagai jenis makanan siap saji dan bahan makanan'],
+                    ['Minuman', 'Minuman segar dan menyehatkan']
+                ];
+
+                $stmt = $conn->prepare("INSERT INTO categories (name, description, status) VALUES (?, ?, 'active')");
+                foreach ($categories as $category) {
+                    $stmt->execute($category);
+                }
+
+                error_log("Default categories inserted");
+            }
+
+            // Check if admin user exists
+            $stmt = $conn->prepare("SELECT COUNT(*) FROM users WHERE email = 'admin@kringo.com'");
+            $stmt->execute();
+            $adminCount = $stmt->fetchColumn();
+
+            if ($adminCount == 0) {
+                // Insert admin user
+                $stmt = $conn->prepare("INSERT INTO users (first_name, last_name, email, password, role, email_verified, phone_verified) VALUES (?, ?, ?, ?, 'admin', TRUE, TRUE)");
+                $stmt->execute([
+                    'Admin',
+                    'KrinGo',
+                    'admin@kringo.com',
+                    password_hash('admin123', PASSWORD_DEFAULT)
+                ]);
+
+                error_log("Default admin user created: admin@kringo.com / admin123");
+            }
+
+            return true;
+
+        } catch(PDOException $e) {
+            error_log("Error inserting default data: " . $e->getMessage());
             return false;
         }
     }
@@ -156,4 +298,10 @@ function getCartSummary($db) {
 // Create database connection instance
 $database = new Database();
 $db = $database->getConnection();
+
+// Auto-setup tables and default data if connection successful
+if ($db) {
+    $database->setupTables($db);
+    $database->insertDefaultData($db);
+}
 ?>

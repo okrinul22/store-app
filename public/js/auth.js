@@ -298,7 +298,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
                     // Redirect to login page
                     setTimeout(() => {
-                        window.location.href = 'login.html';
+                        window.location.href = 'login.php';
                     }, 1500);
                 }, 2000);
             }

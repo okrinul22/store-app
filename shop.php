@@ -4,7 +4,7 @@ require_once 'app/config/database.php';
 
 // Check if user is logged in
 if (!is_logged_in()) {
-    header('Location: login.html');
+    header('Location: login.php');
     exit();
 }
 
@@ -90,8 +90,8 @@ try {
                     <a href="app/profile.php" class="profile-btn">Profil</a>
                     <a href="app/logout.php" class="logout-btn">Keluar</a>
                 <?php else: ?>
-                    <a href="login.html" class="login-btn">Masuk</a>
-                    <a href="register.html" class="register-btn">Daftar</a>
+                    <a href="login.php" class="login-btn">Masuk</a>
+                    <a href="register.php" class="register-btn">Daftar</a>
                 <?php endif; ?>
                 <div class="cart-icon">
                     <span>🛒 Keranjang (<?php echo $cart_summary['total_items']; ?>)</span>
@@ -172,7 +172,7 @@ try {
                                             + Tambah ke Keranjang
                                         </button>
                                     <?php else: ?>
-                                        <a href="login.html" class="btn-primary" style="display: block; text-align: center; padding: 12px; text-decoration: none; border-radius: 8px; background: #2ecc71; color: white; font-weight: 500;">
+                                        <a href="login.php" class="btn-primary" style="display: block; text-align: center; padding: 12px; text-decoration: none; border-radius: 8px; background: #2ecc71; color: white; font-weight: 500;">
                                             Login untuk Belanja
                                         </a>
                                     <?php endif; ?>

@@ -1,19 +1,27 @@
 <?php
 /**
  * Database Setup Script
- * Creates tables and inserts initial data
+ * Creates tables and inserts initial data for KrinGo
  */
 
 require_once 'config/database.php';
 
+echo "<h2>KrinGo Database Setup</h2>";
+echo "<p>Setting up database: kringo_db</p>";
+
 // Create database first
 $database = new Database();
 if ($database->createDatabase()) {
-    echo "<h2>Database 'fresh_market' created successfully!</h2><br>";
+    echo "<p style='color: green;'>✅ Database 'kringo_db' created or already exists!</p>";
 }
 
 // Get connection
 $db = $database->getConnection();
+
+if (!$db) {
+    echo "<p style='color: red;'>❌ Failed to connect to database!</p>";
+    exit();
+}
 
 try {
     // Enable foreign key constraints
@@ -193,23 +201,25 @@ try {
     // Create admin user
     $admin_password = password_hash('admin123', PASSWORD_DEFAULT);
     $stmt = $db->prepare("INSERT INTO users (first_name, last_name, email, phone, password, role, email_verified, phone_verified) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
-    $stmt->execute(['Admin', 'User', 'admin@freshmarket.com', '555-0101', $admin_password, 'admin', true, true]);
-    echo "Created admin user (admin@freshmarket.com / admin123)<br>";
+    $stmt->execute(['Admin', 'KrinGo', 'admin@kringo.com', '+6282385218649', $admin_password, 'admin', true, true]);
+    echo "<p style='color: green;'>✅ Created admin user (admin@kringo.com / admin123)</p>";
 
     // Create uploads directory
-    if (!file_exists('uploads')) {
-        mkdir('uploads', 0777, true);
-        mkdir('uploads/products', 0777, true);
-        mkdir('uploads/users', 0777, true);
-        mkdir('uploads/categories', 0777, true);
-        echo "Created upload directories<br>";
+    if (!file_exists('../../uploads')) {
+        mkdir('../../uploads', 0777, true);
+        mkdir('../../uploads/products', 0777, true);
+        mkdir('../../uploads/users', 0777, true);
+        mkdir('../../uploads/categories', 0777, true);
+        echo "<p style='color: green;'>✅ Created upload directories</p>";
     }
 
-    echo "<h3>Database setup completed successfully!</h3>";
-    echo "<p><a href='index.php'>Go to Homepage</a></p>";
-    echo "<p><a href='login.php'>Go to Login Page</a></p>";
+    echo "<h3 style='color: green;'>✅ Database setup completed successfully!</h3>";
+    echo "<p><a href='../../index.php'>🏠 Go to Homepage</a></p>";
+    echo "<p><a href='../../login.php'>🔐 Go to Login Page</a></p>";
+    echo "<p><a href='../../shop.php'>🛒 Go to Shop Page</a></p>";
 
 } catch(PDOException $exception) {
-    echo "Database setup error: " . $exception->getMessage();
+    echo "<p style='color: red;'>❌ Database setup error: " . $exception->getMessage() . "</p>";
+    error_log("Database setup error: " . $exception->getMessage());
 }
 ?>

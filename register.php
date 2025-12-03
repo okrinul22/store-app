@@ -1,3 +1,10 @@
+<?php
+session_start();
+// Clear any previous success messages
+if (isset($_SESSION['success'])) {
+    unset($_SESSION['success']);
+}
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -26,7 +33,6 @@
             </nav>
             <div class="auth-buttons">
                 <a href="login.php" class="login-btn">Masuk</a>
-                <a href="register.html" class="register-btn active">Daftar</a>
                 <div class="cart-icon">
                     <span>🛒 Keranjang (0)</span>
                 </div>
@@ -73,6 +79,16 @@
                         // Clear errors after displaying
                         unset($_SESSION['errors']);
                         unset($_SESSION['old_input']);
+                        ?>
+                    <?php endif; ?>
+
+                    <?php if (isset($_SESSION['success'])): ?>
+                        <div class="success-messages" style="background: #d4edda; color: #155724; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #c3e6cb;">
+                            <p style="margin: 0;">✅ <?php echo htmlspecialchars($_SESSION['success']); ?></p>
+                        </div>
+                        <?php
+                        // Clear success after displaying
+                        unset($_SESSION['success']);
                         ?>
                     <?php endif; ?>
 
@@ -169,7 +185,7 @@
                             <label for="confirm_password">Konfirmasi Kata Sandi</label>
                             <div class="input-group">
                                 <span class="input-icon">🔒</span>
-                                <input type="password" id="confirm_password" name="confirm_password" required placeholder="Konfirmasi kata sandi">
+                                <input type="password" id="confirm_password" name="confirmPassword" required placeholder="Konfirmasi kata sandi">
                                 <button type="button" class="toggle-password" onclick="togglePassword('confirm_password')">👁️</button>
                             </div>
                         </div>

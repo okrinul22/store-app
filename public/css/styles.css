@@ -26,6 +26,10 @@ body {
     width: 100%;
     top: 0;
     z-index: 1000;
+    transition: all 0.3s ease;
+    -webkit-transition: all 0.3s ease;
+    -moz-transition: all 0.3s ease;
+    -o-transition: all 0.3s ease;
 }
 
 .header .container {
@@ -55,6 +59,23 @@ body {
 
 .navbar a:hover {
     color: #2ecc71;
+}
+
+/* Transparent Navbar State */
+.navbar-transparent a {
+    color: #333;
+    text-shadow: 0 1px 2px rgba(255,255,255,0.8);
+    transition: color 0.3s ease;
+}
+
+.navbar-transparent a:hover {
+    color: #2ecc71;
+}
+
+/* Enhanced backdrop filter support */
+.header {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
 }
 
 .cart-icon {

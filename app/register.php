@@ -1,4 +1,5 @@
 <?php
+session_start();
 require_once 'config/database.php';
 
 // Check if user is already logged in
@@ -101,33 +102,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $role,
                     $store_name,
                     $business_license,
-                    $newsletter,
-                    false,
-                    false
+                    $newsletter ? 1 : 0,
+                    1,  // email_verified = true
+                    1   // phone_verified = true
                 ]);
 
                 if ($result) {
-                    $_SESSION['success'] = 'Registration successful! Please login to continue.';
-                    redirect('../login.html');
+                    $_SESSION['success'] = 'Pendaftaran berhasil! Silakan login untuk melanjutkan.';
+                    // Debug: Log successful registration with more details
+                    error_log("Registration SUCCESS - Email: " . $email .
+                               ", Name: " . $first_name . " " . $last_name .
+                               ", Role: " . $role .
+                               ", User ID: " . $db->lastInsertId());
+                    redirect('../login.php');
                 } else {
-                    $errors['database'] = 'Registration failed. Please try again.';
+                    $errors['database'] = 'Pendaftaran gagal. Silakan coba lagi.';
+                    // Debug: Log database error
+                    error_log("Registration failed for email: " . $email . " - Error: " . print_r($stmt->errorInfo(), true));
                 }
             }
         } catch(PDOException $e) {
-            $errors['database'] = 'Registration failed. Please try again.';
+            $errors['database'] = 'Pendaftaran gagal. Terjadi kesalahan sistem.';
+            // Debug: Log exception with more details
+            error_log("Registration PDO EXCEPTION for email: " . $email .
+                       " - Message: " . $e->getMessage() .
+                       " - File: " . $e->getFile() .
+                       " - Line: " . $e->getLine());
         }
 
         // If there are errors after processing, redirect back to register.html
         if (!empty($errors)) {
             $_SESSION['errors'] = $errors;
             $_SESSION['old_input'] = $_POST;
-            redirect('../register.html');
+            redirect('../register.php');
         }
     } else {
         // If there are validation errors, redirect back to register.html with error message
         $_SESSION['errors'] = $errors;
         $_SESSION['old_input'] = $_POST;
-        redirect('../register.html');
+        redirect('../register.php');
     }
 }
 ?>

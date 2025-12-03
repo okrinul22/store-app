@@ -1,161 +1,255 @@
+// Global error handler to catch unhandled JavaScript errors
+window.addEventListener('error', function(e) {
+    console.log('JavaScript Error:', e.error);
+});
+
+// Global error handler for unhandled promise rejections
+window.addEventListener('unhandledrejection', function(e) {
+    console.log('Unhandled Promise Rejection:', e.reason);
+    e.preventDefault(); // Prevent the error from showing in console
+});
+
 // Cart functionality
 let cart = [];
 let cartCount = 0;
 
-// DOM Elements
-const cartIcon = document.querySelector('.cart-icon span');
-const addToCartButtons = document.querySelectorAll('.add-to-cart');
-const ctaButton = document.querySelector('.cta-button');
-const contactForm = document.querySelector('.contact-form form');
-const navLinks = document.querySelectorAll('.navbar a');
+// DOM Elements - will be initialized when DOM is ready
+let cartIcon, addToCartButtons, ctaButton, contactForm, navLinks;
 
 // Update cart display
 function updateCartDisplay() {
-    cartIcon.textContent = `🛒 Cart (${cartCount})`;
+    if (cartIcon) {
+        cartIcon.textContent = `🛒 Cart (${cartCount})`;
+    }
 }
 
-// Add to cart functionality
-addToCartButtons.forEach(button => {
-    button.addEventListener('click', function() {
-        const productCard = this.closest('.product-card');
-        const productName = productCard.querySelector('h4').textContent;
-        const productPrice = productCard.querySelector('p').textContent;
+// Initialize all DOM elements and event listeners
+function initializeApp() {
+    try {
+        // Get DOM elements
+        cartIcon = document.querySelector('.cart-icon span');
+        addToCartButtons = document.querySelectorAll('.add-to-cart');
+        ctaButton = document.querySelector('.cta-button');
+        contactForm = document.querySelector('.contact-form form');
+        navLinks = document.querySelectorAll('.navbar a');
 
-        cart.push({
-            name: productName,
-            price: productPrice,
-            quantity: 1
+        // Add to cart functionality
+        addToCartButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                try {
+                    const productCard = this.closest('.product-card');
+                    if (productCard) {
+                        const productNameElement = productCard.querySelector('h4');
+                        const productPriceElement = productCard.querySelector('p');
+
+                        if (productNameElement && productPriceElement) {
+                            const productName = productNameElement.textContent;
+                            const productPrice = productPriceElement.textContent;
+
+                            cart.push({
+                                name: productName,
+                                price: productPrice,
+                                quantity: 1
+                            });
+
+                            cartCount++;
+                            updateCartDisplay();
+
+                            // Visual feedback
+                            this.textContent = '✓ Added';
+                            this.style.background = '#27ae60';
+
+                            setTimeout(() => {
+                                this.textContent = 'Add to Cart';
+                                this.style.background = '#2ecc71';
+                            }, 1000);
+
+                            console.log(`Added ${productName} to cart. Current cart:`, cart);
+                        }
+                    }
+                } catch (error) {
+                    console.log('Add to cart error:', error);
+                }
+            });
         });
 
-        cartCount++;
-        updateCartDisplay();
+        // Smooth scrolling for navigation links
+        navLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                try {
+                    const targetId = this.getAttribute('href');
+                    if (targetId && targetId.startsWith('#')) {
+                        e.preventDefault();
+                        const targetSection = document.querySelector(targetId);
+                        const header = document.querySelector('.header');
 
-        // Visual feedback
-        this.textContent = '✓ Added';
-        this.style.background = '#27ae60';
+                        if (targetSection && header) {
+                            const headerHeight = header.offsetHeight;
+                            const targetPosition = targetSection.offsetTop - headerHeight;
 
-        setTimeout(() => {
-            this.textContent = 'Add to Cart';
-            this.style.background = '#2ecc71';
-        }, 1000);
+                            window.scrollTo({
+                                top: targetPosition,
+                                behavior: 'smooth'
+                            });
+                        }
+                    }
+                } catch (error) {
+                    console.log('Navigation link error:', error);
+                }
+            });
+        });
 
-        console.log(`Added ${productName} to cart. Current cart:`, cart);
-    });
-});
+        // Shop Now button - scroll to products
+        if (ctaButton) {
+            ctaButton.addEventListener('click', function() {
+                try {
+                    const productsSection = document.querySelector('.products');
+                    const header = document.querySelector('.header');
 
-// Smooth scrolling for navigation links
-navLinks.forEach(link => {
-    link.addEventListener('click', function(e) {
-        const targetId = this.getAttribute('href');
-        if (targetId.startsWith('#')) {
-            e.preventDefault();
-            const targetSection = document.querySelector(targetId);
-            if (targetSection) {
-                const headerHeight = document.querySelector('.header').offsetHeight;
-                const targetPosition = targetSection.offsetTop - headerHeight;
+                    if (productsSection && header) {
+                        const headerHeight = header.offsetHeight;
+                        const targetPosition = productsSection.offsetTop - headerHeight;
 
-                window.scrollTo({
-                    top: targetPosition,
-                    behavior: 'smooth'
-                });
-            }
+                        window.scrollTo({
+                            top: targetPosition,
+                            behavior: 'smooth'
+                        });
+                    }
+                } catch (error) {
+                    console.log('Shop Now button error:', error);
+                }
+            });
         }
-    });
-});
 
-// Shop Now button - scroll to products
-ctaButton.addEventListener('click', function() {
-    const productsSection = document.querySelector('.products');
-    const headerHeight = document.querySelector('.header').offsetHeight;
-    const targetPosition = productsSection.offsetTop - headerHeight;
+        // Contact form submission
+        if (contactForm) {
+            contactForm.addEventListener('submit', function(e) {
+                try {
+                    e.preventDefault();
 
-    window.scrollTo({
-        top: targetPosition,
-        behavior: 'smooth'
-    });
-});
+                    const name = this.querySelector('input[type="text"]')?.value;
+                    const email = this.querySelector('input[type="email"]')?.value;
+                    const message = this.querySelector('textarea')?.value;
 
-// Contact form submission
-if (contactForm) {
-    contactForm.addEventListener('submit', function(e) {
-        e.preventDefault();
+                    if (name && email && message) {
+                        // Simulate form submission
+                        const submitBtn = this.querySelector('.submit-btn');
+                        const originalText = submitBtn.textContent;
 
-        const formData = new FormData(this);
-        const name = this.querySelector('input[type="text"]').value;
-        const email = this.querySelector('input[type="email"]').value;
-        const message = this.querySelector('textarea').value;
+                        submitBtn.textContent = 'Sending...';
+                        submitBtn.disabled = true;
 
-        if (name && email && message) {
-            // Simulate form submission
-            const submitBtn = this.querySelector('.submit-btn');
-            const originalText = submitBtn.textContent;
+                        setTimeout(() => {
+                            submitBtn.textContent = '✓ Message Sent!';
+                            submitBtn.style.background = '#27ae60';
 
-            submitBtn.textContent = 'Sending...';
-            submitBtn.disabled = true;
+                            // Reset form
+                            this.reset();
 
-            setTimeout(() => {
-                submitBtn.textContent = '✓ Message Sent!';
-                submitBtn.style.background = '#27ae60';
+                            setTimeout(() => {
+                                submitBtn.textContent = originalText;
+                                submitBtn.style.background = '';
+                                submitBtn.disabled = false;
+                            }, 2000);
 
-                // Reset form
-                this.reset();
-
-                setTimeout(() => {
-                    submitBtn.textContent = originalText;
-                    submitBtn.style.background = '';
-                    submitBtn.disabled = false;
-                }, 2000);
-
-                console.log('Form submitted:', { name, email, message });
-            }, 1500);
+                            console.log('Form submitted:', { name, email, message });
+                        }, 1500);
+                    }
+                } catch (error) {
+                    console.log('Contact form error:', error);
+                }
+            });
         }
-    });
+    } catch (error) {
+        console.log('Initialization error:', error);
+    }
 }
 
-// Header scroll effect
+// Initialize when DOM is loaded
+document.addEventListener('DOMContentLoaded', function() {
+    initializeApp();
+    initializeLazyLoading();
+});
+
+// Header scroll effect with transparency
 window.addEventListener('scroll', function() {
-    const header = document.querySelector('.header');
-    if (window.scrollY > 100) {
-        header.style.boxShadow = '0 4px 10px rgba(0,0,0,0.1)';
-    } else {
-        header.style.boxShadow = '0 2px 5px rgba(0,0,0,0.1)';
+    try {
+        const header = document.querySelector('.header');
+        const navbar = document.querySelector('.navbar');
+
+        if (header) {
+            if (window.scrollY > 50) {
+                // Apply transparent navbar when scrolled down
+                header.style.background = 'rgba(255, 255, 255, 0.95)';
+                header.style.backdropFilter = 'blur(10px)';
+                header.style.webkitBackdropFilter = 'blur(10px)';
+                header.style.boxShadow = '0 4px 20px rgba(0,0,0,0.1)';
+                header.style.borderBottom = '1px solid rgba(0,0,0,0.05)';
+
+                // Add transparent class to navbar for additional styling
+                if (navbar) {
+                    navbar.classList.add('navbar-transparent');
+                }
+            } else {
+                // Reset to original navbar when at top
+                header.style.background = '';
+                header.style.backdropFilter = '';
+                header.style.webkitBackdropFilter = '';
+                header.style.boxShadow = '0 2px 5px rgba(0,0,0,0.1)';
+                header.style.borderBottom = '';
+
+                // Remove transparent class from navbar
+                if (navbar) {
+                    navbar.classList.remove('navbar-transparent');
+                }
+            }
+        }
+    } catch (error) {
+        console.log('Header scroll effect error:', error);
     }
 });
 
 // Lazy loading animation for products
-const observerOptions = {
-    threshold: 0.1,
-    rootMargin: '0px 0px -50px 0px'
-};
+function initializeLazyLoading() {
+    try {
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
 
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.style.opacity = '1';
-            entry.target.style.transform = 'translateY(0)';
-        }
-    });
-}, observerOptions);
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
 
-// Observe all product cards and feature cards
-document.addEventListener('DOMContentLoaded', function() {
-    const productCards = document.querySelectorAll('.product-card');
-    const featureCards = document.querySelectorAll('.feature-card');
+        const productCards = document.querySelectorAll('.product-card');
+        const featureCards = document.querySelectorAll('.feature-card');
 
-    productCards.forEach(card => {
-        card.style.opacity = '0';
-        card.style.transform = 'translateY(20px)';
-        card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-        observer.observe(card);
-    });
+        productCards.forEach(card => {
+            if (card) {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                observer.observe(card);
+            }
+        });
 
-    featureCards.forEach(card => {
-        card.style.opacity = '0';
-        card.style.transform = 'translateY(20px)';
-        card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-        observer.observe(card);
-    });
-});
+        featureCards.forEach(card => {
+            if (card) {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                observer.observe(card);
+            }
+        });
+    } catch (error) {
+        console.log('Lazy loading initialization error:', error);
+    }
+}
 
 // Mobile menu functionality (if needed for smaller screens)
 function createMobileMenu() {
